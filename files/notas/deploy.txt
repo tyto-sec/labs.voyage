@@ -1,0 +1,11 @@
+Horizonte Viagens - Nota de deploy (web01)
+
+Aplicacao: portal de reservas
+Document root: /var/www/html
+Folhetos: /var/www/html/folhetos
+Logs do Apache: /var/log/apache2/access.log
+Backups automaticos: /var/backups (rotina de cron do root)
+Operacao: ops@voyage.local
+Atendimento: atendente@voyage.local
+
+Observacao: o backup usa tar com glob no diretorio /var/backups.

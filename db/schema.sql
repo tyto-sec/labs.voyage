@@ -1,0 +1,34 @@
+CREATE TABLE destinos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    pais VARCHAR(80) NOT NULL,
+    descricao TEXT NOT NULL,
+    folheto VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE pacotes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    destino_id INT NOT NULL,
+    titulo VARCHAR(120) NOT NULL,
+    preco DECIMAL(10,2) NOT NULL,
+    noites INT NOT NULL,
+    CONSTRAINT fk_pacotes_destino FOREIGN KEY (destino_id) REFERENCES destinos (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE reservas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    codigo VARCHAR(20) NOT NULL UNIQUE,
+    cliente VARCHAR(120) NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    pacote_id INT NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    CONSTRAINT fk_reservas_pacote FOREIGN KEY (pacote_id) REFERENCES pacotes (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE staff (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario VARCHAR(40) NOT NULL UNIQUE,
+    nome VARCHAR(120) NOT NULL,
+    email VARCHAR(120) NOT NULL,
+    cargo VARCHAR(60) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

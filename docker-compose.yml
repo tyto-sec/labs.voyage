@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: voyage-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-voyage}
+      MYSQL_USER: ${MYSQL_USER:-voyage}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-voyagepass}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voyage-web01
+    hostname: web01
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE:-voyage}
+      DB_USER: ${MYSQL_USER:-voyage}
+      DB_PASS: ${MYSQL_PASSWORD:-voyagepass}
+    ports:
+      - "${WEB_PORT:-18080}:80"
+      - "${SSH_PORT:-22222}:22"
+    volumes:
+      - ./files/folhetos:/var/www/html/folhetos:ro
+      - ./files/notas:/srv/notas:ro
+    tmpfs:
+      - /run
+
+volumes:
+  db_data:
